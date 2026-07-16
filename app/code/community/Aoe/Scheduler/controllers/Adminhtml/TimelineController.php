@@ -6,6 +6,8 @@
  */
 class Aoe_Scheduler_Adminhtml_TimelineController extends Aoe_Scheduler_Controller_AbstractController
 {
+    public const ADMIN_RESOURCE = 'system/aoe_scheduler/aoe_scheduler_timeline';
+
     /**
      * Index action
      *
@@ -17,15 +19,5 @@ class Aoe_Scheduler_Adminhtml_TimelineController extends Aoe_Scheduler_Controlle
             ->_addBreadcrumb($this->__('Timeline View'), $this->__('Timeline View'))
             ->_title($this->__('Timeline View'))
             ->renderLayout();
-    }
-
-    /**
-     * Acl checking
-     *
-     * @return bool
-     */
-    protected function _isAllowed()
-    {
-        return Mage::getSingleton('admin/session')->isAllowed('system/aoe_scheduler/aoe_scheduler_timeline');
     }
 }

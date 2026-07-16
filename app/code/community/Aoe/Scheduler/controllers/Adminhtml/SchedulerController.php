@@ -6,6 +6,8 @@
  */
 class Aoe_Scheduler_Adminhtml_SchedulerController extends Aoe_Scheduler_Controller_AbstractController
 {
+    public const ADMIN_RESOURCE = 'system/aoe_scheduler/aoe_scheduler_scheduler';
+
     /**
      * Index action
      *
@@ -97,15 +99,5 @@ class Aoe_Scheduler_Adminhtml_SchedulerController extends Aoe_Scheduler_Controll
 
         $this->_getSession()->addSuccess($this->__('Configured cron user updated to be "%s"', $user));
         $this->_redirectReferer();
-    }
-
-    /**
-     * Acl checking
-     *
-     * @return bool
-     */
-    protected function _isAllowed()
-    {
-        return Mage::getSingleton('admin/session')->isAllowed('system/aoe_scheduler/aoe_scheduler_scheduler');
     }
 }

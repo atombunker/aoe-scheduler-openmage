@@ -6,6 +6,8 @@
  */
 class Aoe_Scheduler_Adminhtml_JobController extends Aoe_Scheduler_Controller_AbstractController
 {
+    public const ADMIN_RESOURCE = 'system/aoe_scheduler/aoe_scheduler_cron';
+
     /**
      * Index action
      *
@@ -267,15 +269,5 @@ class Aoe_Scheduler_Adminhtml_JobController extends Aoe_Scheduler_Controller_Abs
             $this->_getSession()->addError($e->getMessage());
         }
         $this->_redirect('*/*/');
-    }
-
-    /**
-     * ACL checking
-     *
-     * @return bool
-     */
-    protected function _isAllowed()
-    {
-        return Mage::getSingleton('admin/session')->isAllowed('system/aoe_scheduler/aoe_scheduler_cron');
     }
 }
