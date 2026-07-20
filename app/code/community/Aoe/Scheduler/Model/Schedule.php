@@ -563,8 +563,11 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
         $collection = Mage::getModel('cron/schedule')/* @var $collection Mage_Cron_Model_Resource_Schedule_Collection */
             ->getCollection()
             ->addFieldToFilter('status', Aoe_Scheduler_Model_Schedule::STATUS_PENDING)
-            ->addFieldToFilter('job_code', $this->getJobCode())
-            ->addFieldToFilter('scheduled_at', $this->getScheduledAt());
+            ->addFieldToFilter('job_code', $this->getJobCode());
+
+        if ($this->getScheduledAt()) {
+            $collection->addFieldToFilter('scheduled_at', $this->getScheduledAt());
+        }
         if ($this->getId() !== null) {
             $collection->addFieldToFilter('schedule_id', array('neq' => $this->getId()));
         }
