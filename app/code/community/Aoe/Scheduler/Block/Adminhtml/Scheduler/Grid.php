@@ -224,7 +224,7 @@ class Aoe_Scheduler_Block_Adminhtml_Scheduler_Grid extends Mage_Adminhtml_Block_
     /**
      * Helper function to add store filter condition
      *
-     * @param Mage_Core_Model_Mysql4_Collection_Abstract $collection Data collection
+     * @param Mage_Core_Model_Resource_Db_Collection_Abstract $collection Data collection
      * @param Mage_Adminhtml_Block_Widget_Grid_Column    $column     Column information to be filtered
      *
      * @return void
