@@ -7,6 +7,7 @@ class Aoe_Scheduler_Model_Resource_Schedule_Collection extends Mage_Cron_Model_R
      *
      * @var string
      */
+    #[\Override]
     protected $_eventPrefix = 'aoe_scheduler_schedule_collection';
 
     /**
@@ -16,6 +17,7 @@ class Aoe_Scheduler_Model_Resource_Schedule_Collection extends Mage_Cron_Model_R
      *
      * @var string
      */
+    #[\Override]
     protected $_eventObject = 'collection';
 
     /**

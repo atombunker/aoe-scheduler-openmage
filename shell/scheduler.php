@@ -14,7 +14,7 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
         try {
             $helper = Mage::helper('aoe_scheduler/compatibility'); /* @var $helper Aoe_Scheduler_Helper_Compatibility */
             if ($helper->oldConfigXmlExists()) {
-                echo 'Looks like you have an older version of Aoe_Scheduler installed that lived in the local code pool. Please delete everything under "' .$helper->getLocalCodeDir(). '"';
+                echo 'Looks like you have an older version of Aoe_Scheduler installed that lived in the local code pool. Please delete everything under "' . $helper->getLocalCodeDir() . '"';
                 exit(1);
             }
             $action = $this->getArg('action');
@@ -82,11 +82,12 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
         $jobs = Mage::getSingleton('aoe_scheduler/job')->getCollection();
         foreach ($jobs as $job) {
             /* @var $job Aoe_Scheduler_Model_Job */
-            echo sprintf("%-50s %-20s %-13s %-20s\n",
+            echo sprintf(
+                "%-50s %-20s %-13s %-20s\n",
                 $job->getJobCode(),
                 $job->getCronExpression(),
                 $job->getIsActive() ? 'Enabled' : 'Disabled',
-                $job->getGroups()
+                $job->getGroups(),
             );
         }
     }
@@ -109,11 +110,11 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
 
         $collection->addFieldToFilter('job_code', $code)
             ->addFieldToFilter(
-                array('status'),
-                array(
-                    array('eq' => Aoe_Scheduler_Model_Schedule::STATUS_SUCCESS),
-                    array('eq' => Aoe_Scheduler_Model_Schedule::STATUS_REPEAT)
-                )
+                ['status'],
+                [
+                    ['eq' => Aoe_Scheduler_Model_Schedule::STATUS_SUCCESS],
+                    ['eq' => Aoe_Scheduler_Model_Schedule::STATUS_REPEAT],
+                ],
             )
             ->addOrder('finished_at', Varien_Data_Collection_Db::SORT_ORDER_DESC)
             ->getSelect()->limit(1);
@@ -139,7 +140,7 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
      */
     public function lastRunActionHelp()
     {
-        return "--code <code> [--secondsFromNow]	Get the timestamp of the last successful run of a job for a given code";
+        return '--code <code> [--secondsFromNow]	Get the timestamp of the last successful run of a job for a given code';
     }
 
     /**
@@ -177,7 +178,7 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
      */
     public function scheduleNowActionHelp()
     {
-        return "--code <code>	Schedule a job to be executed as soon as possible";
+        return '--code <code>	Schedule a job to be executed as soon as possible';
     }
 
     /**
@@ -225,7 +226,7 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
      */
     public function runNowActionHelp()
     {
-        return "--code <code> [--tryLock] [--force]	        Run a job directly";
+        return '--code <code> [--tryLock] [--force]	        Run a job directly';
     }
 
 
@@ -276,7 +277,7 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
      */
     public function disableJobActionHelp()
     {
-        return "--code <code> 	        Disable job";
+        return '--code <code> 	        Disable job';
     }
 
 
@@ -327,7 +328,7 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
      */
     public function enableJobActionHelp()
     {
-        return "--code <code> 	        Enable job";
+        return '--code <code> 	        Enable job';
     }
 
     /**
@@ -335,7 +336,7 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
      */
     public function waitAction()
     {
-        $timeout = $this->getArg('timeout') ? $this->getArg('timeout') : 60;
+        $timeout = $this->getArg('timeout') ?: 60;
         $startTime = time();
         $sleepBetweenPolls = 2;
         $processManager = Mage::getModel('aoe_scheduler/processManager'); /* @var $processManager Aoe_Scheduler_Model_ProcessManager */
@@ -356,10 +357,10 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
                 echo sprintf(
                     "%-30s %-10s %-10s %-10s %-10s\n",
                     $schedule->getJobCode(),
-                    $schedule->getHost() ? $schedule->getHost() : '(no host)',
-                    $schedule->getPid() ? $schedule->getPid() : '(no pid)',
-                    $schedule->getLastSeen() ? $schedule->getLastSeen() : '(never)',
-                    $status
+                    $schedule->getHost() ?: '(no host)',
+                    $schedule->getPid() ?: '(no pid)',
+                    $schedule->getLastSeen() ?: '(never)',
+                    $status,
                 );
             }
             if ($aliveSchedules == 0) {
@@ -378,7 +379,7 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
      */
     public function waitActionHelp()
     {
-        return "[--timeout <timeout=60>]	        Active wait until no schedules are running.";
+        return '[--timeout <timeout=60>]	        Active wait until no schedules are running.';
     }
 
     /**
@@ -408,7 +409,7 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
      */
     public function flushSchedulesActionHelp()
     {
-        return "--mode (future|all)	        Flush schedules.";
+        return '--mode (future|all)	        Flush schedules.';
     }
 
     /**
@@ -429,10 +430,10 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
             echo sprintf(
                 "%-30s %-10s %-10s %-10s %-10s\n",
                 $schedule->getJobCode(),
-                $schedule->getHost() ? $schedule->getHost() : '(no host)',
-                $schedule->getPid() ? $schedule->getPid() : '(no pid)',
-                $schedule->getLastSeen() ? $schedule->getLastSeen() : '(never)',
-                $status
+                $schedule->getHost() ?: '(no host)',
+                $schedule->getPid() ?: '(no pid)',
+                $schedule->getLastSeen() ?: '(never)',
+                $status,
             );
         }
     }
@@ -448,13 +449,13 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
         echo sprintf(
             "%-30s %s\n",
             'Group',
-            'Jobs'
+            'Jobs',
         );
         foreach ($helper->getGroupsToJobsMap() as $group => $jobs) {
             echo sprintf(
                 "%-30s %s\n",
                 $group,
-                implode(', ', $jobs)
+                implode(', ', $jobs),
             );
         }
     }
@@ -474,7 +475,7 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
                     "%-30s %-10s %-10s: Killed\n",
                     $schedule->getJobCode(),
                     $schedule->getHost(),
-                    $schedule->getPid()
+                    $schedule->getPid(),
                 );
             }
         }
@@ -491,12 +492,9 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
 
     /**
      * Cron action
-     *
-     *
      */
     public function cronAction()
     {
-
         $helper = Mage::helper('aoe_scheduler'); /* @var $helper Aoe_Scheduler_Helper_Data */
         if (!$helper->checkCachePrefix()) {
             echo "Cache prefix in db doesn't match the one in local.xml\n";
@@ -507,16 +505,16 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
         switch ($mode) {
             case 'always':
             case 'default':
-                $includeGroups = array_filter(array_map('trim', explode(',', $this->getArg('includeGroups'))));
-                $excludeGroups = array_filter(array_map('trim', explode(',', $this->getArg('excludeGroups'))));
-                $includeJobs = array_filter(array_map('trim', explode(',', $this->getArg('includeJobs'))));
-                $excludeJobs = array_filter(array_map('trim', explode(',', $this->getArg('excludeJobs'))));
-                Mage::dispatchEvent($mode, array(
+                $includeGroups = array_filter(array_map(trim(...), explode(',', $this->getArg('includeGroups'))));
+                $excludeGroups = array_filter(array_map(trim(...), explode(',', $this->getArg('excludeGroups'))));
+                $includeJobs = array_filter(array_map(trim(...), explode(',', $this->getArg('includeJobs'))));
+                $excludeJobs = array_filter(array_map(trim(...), explode(',', $this->getArg('excludeJobs'))));
+                Mage::dispatchEvent($mode, [
                     'include_groups' => $includeGroups,
                     'exclude_groups' => $excludeGroups,
                     'include_jobs' => $includeJobs,
                     'exclude_jobs' => $excludeJobs,
-                ));
+                ]);
                 break;
             default:
                 echo "\nInvalid mode!\n\n";
@@ -532,7 +530,7 @@ class Aoe_Scheduler_Shell_Scheduler extends Mage_Shell_Abstract
      */
     public function cronActionHelp()
     {
-        return "--mode (always|default) [--includeJobs <comma separated list of jobs>] [--excludeJobs <comma separated list of jobs>] [--includeGroups <comma separated list of groups>] [--excludeGroups <comma separated list of groups>]";
+        return '--mode (always|default) [--includeJobs <comma separated list of jobs>] [--excludeJobs <comma separated list of jobs>] [--includeGroups <comma separated list of groups>] [--excludeGroups <comma separated list of groups>]';
     }
 
     protected function _applyPhpVariables()

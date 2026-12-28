@@ -6,7 +6,7 @@ class Aoe_Scheduler_Model_Resource_Job extends Mage_Core_Model_Resource_Db_Abstr
     protected $loaded = false;
 
     /** @var Aoe_Scheduler_Model_Job[] */
-    protected $jobs = array();
+    protected $jobs = [];
 
     /**
      * Resource initialization
@@ -18,9 +18,9 @@ class Aoe_Scheduler_Model_Resource_Job extends Mage_Core_Model_Resource_Db_Abstr
 
     public function getJobCodes()
     {
-        $codes = array();
+        $codes = [];
 
-        $nodes = array('crontab/jobs', 'default/crontab/jobs');
+        $nodes = ['crontab/jobs', 'default/crontab/jobs'];
         foreach ($nodes as $node) {
             $jobs = Mage::getConfig()->getNode($node);
             if ($jobs && $jobs->hasChildren()) {
@@ -49,7 +49,7 @@ class Aoe_Scheduler_Model_Resource_Job extends Mage_Core_Model_Resource_Db_Abstr
     public function load(Mage_Core_Model_Abstract $object, $value, $field = null)
     {
         if (!$object instanceof Aoe_Scheduler_Model_Job) {
-            throw new InvalidArgumentException(sprintf("Expected object of type 'Aoe_Scheduler_Model_Job' got '%s'", get_class($object)));
+            throw new InvalidArgumentException(sprintf("Expected object of type 'Aoe_Scheduler_Model_Job' got '%s'", $object::class));
         }
 
         /** @var Aoe_Scheduler_Model_Job $object */
@@ -59,10 +59,10 @@ class Aoe_Scheduler_Model_Resource_Job extends Mage_Core_Model_Resource_Db_Abstr
         }
 
         if (empty($value)) {
-            $this->setModelFromJobData($object, array());
+            $this->setModelFromJobData($object, []);
             $object->setJobCode('');
-            $object->setXmlJobData(array());
-            $object->setDbJobData(array());
+            $object->setXmlJobData([]);
+            $object->setDbJobData([]);
             return $this;
         }
 
@@ -91,7 +91,7 @@ class Aoe_Scheduler_Model_Resource_Job extends Mage_Core_Model_Resource_Db_Abstr
         }
 
         if (!$object instanceof Aoe_Scheduler_Model_Job) {
-            throw new InvalidArgumentException(sprintf("Expected object of type 'Aoe_Scheduler_Model_Job' got '%s'", get_class($object)));
+            throw new InvalidArgumentException(sprintf("Expected object of type 'Aoe_Scheduler_Model_Job' got '%s'", $object::class));
         }
 
         if (!$object->getJobCode()) {
@@ -131,33 +131,33 @@ class Aoe_Scheduler_Model_Resource_Job extends Mage_Core_Model_Resource_Db_Abstr
         foreach ($updateValues as $k => $v) {
             $adapter->update(
                 $this->getMainTable(),
-                array('value' => $v),
-                array(
+                ['value' => $v],
+                [
                     'scope = ?'    => 'default',
                     'scope_id = ?' => 0,
-                    'path = ?'     => $pathPrefix . $k
-                )
+                    'path = ?'     => $pathPrefix . $k,
+                ],
             );
         }
         foreach ($insertValues as $k => $v) {
             $adapter->insert(
                 $this->getMainTable(),
-                array(
+                [
                     'scope'    => 'default',
                     'scope_id' => 0,
                     'path'     => $pathPrefix . $k,
-                    'value'    => $v
-                )
+                    'value'    => $v,
+                ],
             );
         }
         foreach ($deleteValues as $k => $v) {
             $adapter->delete(
                 $this->getMainTable(),
-                array(
+                [
                     'scope = ?'    => 'default',
                     'scope_id = ?' => 0,
-                    'path = ?'     => $pathPrefix . $k
-                )
+                    'path = ?'     => $pathPrefix . $k,
+                ],
             );
         }
 
@@ -172,7 +172,7 @@ class Aoe_Scheduler_Model_Resource_Job extends Mage_Core_Model_Resource_Db_Abstr
     }
 
     /**
-     * {@inheritdoc}
+     * {@inheritDoc}
      */
     public function forsedSave(Mage_Core_Model_Abstract $object)
     {
@@ -187,7 +187,7 @@ class Aoe_Scheduler_Model_Resource_Job extends Mage_Core_Model_Resource_Db_Abstr
     public function delete(Mage_Core_Model_Abstract $object)
     {
         if (!$object instanceof Aoe_Scheduler_Model_Job) {
-            throw new InvalidArgumentException(sprintf("Expected object of type 'Aoe_Scheduler_Model_Job' got '%s'", get_class($object)));
+            throw new InvalidArgumentException(sprintf("Expected object of type 'Aoe_Scheduler_Model_Job' got '%s'", $object::class));
         }
 
         $this->_beforeDelete($object);
@@ -199,11 +199,11 @@ class Aoe_Scheduler_Model_Resource_Job extends Mage_Core_Model_Resource_Db_Abstr
         $adapter = $this->_getWriteAdapter();
         $adapter->delete(
             $this->getMainTable(),
-            array(
+            [
                 'path LIKE ?' => $this->getJobSearchPath($object->getJobCode()),
                 'scope = ?' => 'default',
-                'scope_id = ?' => 0
-            )
+                'scope_id = ?' => 0,
+            ],
         );
 
         Mage::getConfig()->reinit();
@@ -220,19 +220,19 @@ class Aoe_Scheduler_Model_Resource_Job extends Mage_Core_Model_Resource_Db_Abstr
 
     protected function getJobSearchPath($jobCode)
     {
-        return str_replace(array('\\', '%', '_'), array('\\\\', '\\%', '\\_'), $this->getJobPathPrefix($jobCode)) . '/%';
+        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $this->getJobPathPrefix($jobCode)) . '/%';
     }
 
     private function getJobDataFromConfig($jobCode, $useDefaultScope = false, $default = null)
     {
         $config = Mage::getConfig()->getNode(($useDefaultScope ? 'default/' : '') . $this->getJobPathPrefix($jobCode));
         if (!$config) {
-            return array();
+            return [];
         }
 
         $config = $config->asArray();
 
-        $values = array();
+        $values = [];
 
         if (isset($config['name'])) {
             $values['name'] = $config['name'];
@@ -286,7 +286,7 @@ class Aoe_Scheduler_Model_Resource_Job extends Mage_Core_Model_Resource_Db_Abstr
         }
 
         // Clean up each entry to being a trimmed string
-        $values = array_map('trim', $values);
+        $values = array_map(trim(...), $values);
 
         return $values;
     }
@@ -301,37 +301,37 @@ class Aoe_Scheduler_Model_Resource_Job extends Mage_Core_Model_Resource_Db_Abstr
         $adapter = $this->_getWriteAdapter();
 
         $select = $adapter->select()
-            ->from($this->getMainTable(), array('path', 'value'))
+            ->from($this->getMainTable(), ['path', 'value'])
             ->where('scope = ?', 'default')
             ->where('scope_id = ?', '0')
             ->where('path LIKE ?', $this->getJobSearchPath($jobCode));
 
         $pathPrefix = $this->getJobPathPrefix($jobCode) . '/';
-        $values = array();
+        $values = [];
         foreach ($adapter->query($select)->fetchAll() as $row) {
             if (str_starts_with($row['path'], $pathPrefix)) {
-                $values[substr($row['path'], strlen($pathPrefix))] = (string)$row['value'];
+                $values[substr($row['path'], strlen($pathPrefix))] = (string) $row['value'];
             }
         }
 
         // Clean up each entry to being a trimmed string
-        return array_map('trim', $values);
+        return array_map(trim(...), $values);
     }
 
     public function getJobDataFromModel(Aoe_Scheduler_Model_Job $job)
     {
-        $values = array(
-            'name'                 => (string)$job->getName(),
-            'description'          => (string)$job->getDescription(),
-            'short_description'    => (string)$job->getShortDescription(),
-            'run/model'            => (string)$job->getRunModel(),
-            'schedule/config_path' => (string)$job->getScheduleConfigPath(),
-            'schedule/cron_expr'   => (string)$job->getScheduleCronExpr(),
-            'parameters'           => (string)$job->getParameters(),
-            'groups'               => (string)$job->getGroups(),
+        $values = [
+            'name'                 => (string) $job->getName(),
+            'description'          => (string) $job->getDescription(),
+            'short_description'    => (string) $job->getShortDescription(),
+            'run/model'            => (string) $job->getRunModel(),
+            'schedule/config_path' => (string) $job->getScheduleConfigPath(),
+            'schedule/cron_expr'   => (string) $job->getScheduleCronExpr(),
+            'parameters'           => (string) $job->getParameters(),
+            'groups'               => (string) $job->getGroups(),
             'is_active'            => ($job->getIsActive() ? '1' : '0'),
-            'on_success'           => (string)$job->getOnSuccess()
-        );
+            'on_success'           => (string) $job->getOnSuccess(),
+        ];
 
         // Strip out the auto-generated name
         if ($values['name'] === $job->getJobCode()) {
@@ -339,7 +339,7 @@ class Aoe_Scheduler_Model_Resource_Job extends Mage_Core_Model_Resource_Db_Abstr
         }
 
         // Clean up each entry to being a trimmed string
-        return array_map('trim', $values);
+        return array_map(trim(...), $values);
     }
 
     public function setModelFromJobData(Aoe_Scheduler_Model_Job $job, array $data)

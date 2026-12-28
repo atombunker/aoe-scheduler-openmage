@@ -1,27 +1,27 @@
 <?php
 
 /**
- * @method Aoe_Scheduler_Model_Job setJobCode($jobCode)
- * @method string getJobCode()
- * @method Aoe_Scheduler_Model_Job setName($name)
- * @method Aoe_Scheduler_Model_Job setDescription($description)
- * @method string getDescription()
- * @method Aoe_Scheduler_Model_Job setShortDescription($shortDescription)
- * @method string getShortDescription()
- * @method Aoe_Scheduler_Model_Job setScheduleCronExpr($scheduleCronExpr)
- * @method string getScheduleCronExpr()
- * @method Aoe_Scheduler_Model_Job setScheduleConfigPath($scheduleConfigPath)
- * @method string getScheduleConfigPath()
- * @method Aoe_Scheduler_Model_Job setRunModel($runModel)
- * @method string getRunModel()
- * @method Aoe_Scheduler_Model_Job setParameters($parameters)
- * @method string getParameters()
- * @method Aoe_Scheduler_Model_Job setGroups($groups)
- * @method string getGroups()
- * @method Aoe_Scheduler_Model_Job setOnSuccess($onSuccess)
- * @method string getOnSuccess()
- * @method Aoe_Scheduler_Model_Job load($jobCode)
- * @method Aoe_Scheduler_Model_Resource_Job getResource()
+ * @method Aoe_Scheduler_Model_Job                     setJobCode($jobCode)
+ * @method string                                      getJobCode()
+ * @method Aoe_Scheduler_Model_Job                     setName($name)
+ * @method Aoe_Scheduler_Model_Job                     setDescription($description)
+ * @method string                                      getDescription()
+ * @method Aoe_Scheduler_Model_Job                     setShortDescription($shortDescription)
+ * @method string                                      getShortDescription()
+ * @method Aoe_Scheduler_Model_Job                     setScheduleCronExpr($scheduleCronExpr)
+ * @method string                                      getScheduleCronExpr()
+ * @method Aoe_Scheduler_Model_Job                     setScheduleConfigPath($scheduleConfigPath)
+ * @method string                                      getScheduleConfigPath()
+ * @method Aoe_Scheduler_Model_Job                     setRunModel($runModel)
+ * @method string                                      getRunModel()
+ * @method Aoe_Scheduler_Model_Job                     setParameters($parameters)
+ * @method string                                      getParameters()
+ * @method Aoe_Scheduler_Model_Job                     setGroups($groups)
+ * @method string                                      getGroups()
+ * @method Aoe_Scheduler_Model_Job                     setOnSuccess($onSuccess)
+ * @method string                                      getOnSuccess()
+ * @method Aoe_Scheduler_Model_Job                     load($jobCode)
+ * @method Aoe_Scheduler_Model_Resource_Job            getResource()
  * @method Aoe_Scheduler_Model_Resource_Job_Collection getCollection()
  * @method Aoe_Scheduler_Model_Resource_Job_Collection getResourceCollection()
  */
@@ -32,6 +32,7 @@ class Aoe_Scheduler_Model_Job extends Mage_Core_Model_Abstract
      *
      * @var string
      */
+    #[\Override]
     protected $_eventPrefix = 'aoe_scheduler_job';
 
     /**
@@ -39,6 +40,7 @@ class Aoe_Scheduler_Model_Job extends Mage_Core_Model_Abstract
      *
      * @var string
      */
+    #[\Override]
     protected $_eventObject = 'job';
 
     protected function _construct()
@@ -62,7 +64,7 @@ class Aoe_Scheduler_Model_Job extends Mage_Core_Model_Abstract
      */
     public function setIsActive($flag)
     {
-        return $this->setData('is_active', !in_array($flag, array(false, 'false', 0, '0'), true));
+        return $this->setData('is_active', !in_array($flag, [false, 'false', 0, '0'], true));
     }
 
     /**
@@ -70,7 +72,7 @@ class Aoe_Scheduler_Model_Job extends Mage_Core_Model_Abstract
      */
     public function getIsActive()
     {
-        return !in_array($this->getData('is_active'), array(false, 'false', 0, '0'), true);
+        return !in_array($this->getData('is_active'), [false, 'false', 0, '0'], true);
     }
 
     /**
@@ -89,7 +91,7 @@ class Aoe_Scheduler_Model_Job extends Mage_Core_Model_Abstract
     public function getXmlJobData()
     {
         $jobData = $this->getData('xml_job_data');
-        return (is_array($jobData) ? $jobData : array());
+        return (is_array($jobData) ? $jobData : []);
     }
 
     /**
@@ -112,12 +114,12 @@ class Aoe_Scheduler_Model_Job extends Mage_Core_Model_Abstract
         ) {
             $this->setDbJobData(
                 $this->getResource()
-                    ->getJobDataFromDb($this->getJobCode())
+                    ->getJobDataFromDb($this->getJobCode()),
             );
         }
 
         $jobData = $this->getData('db_job_data');
-        return (is_array($jobData) ? $jobData : array());
+        return (is_array($jobData) ? $jobData : []);
     }
 
     /**
@@ -133,7 +135,7 @@ class Aoe_Scheduler_Model_Job extends Mage_Core_Model_Abstract
             $cronExpr = $this->getScheduleCronExpr();
         }
 
-        return trim((string)$cronExpr);
+        return trim((string) $cronExpr);
     }
 
     /**

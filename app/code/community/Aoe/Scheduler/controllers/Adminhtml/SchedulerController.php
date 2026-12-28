@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Scheduler controller
  *
@@ -82,8 +83,8 @@ class Aoe_Scheduler_Adminhtml_SchedulerController extends Aoe_Scheduler_Controll
         $this->_getSession()->addSuccess(
             $this->__(
                 'We won\'t alert you about misconfigured cron users again. You can turn it back on in the scheduler configuration or by <a href="%s">clicking here</a>.',
-                $this->getUrl('*/scheduler/showUserWarning')
-            )
+                $this->getUrl('*/scheduler/showUserWarning'),
+            ),
         );
         $this->_redirectReferer();
     }

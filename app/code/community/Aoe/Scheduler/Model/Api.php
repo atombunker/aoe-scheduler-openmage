@@ -10,7 +10,7 @@ class Aoe_Scheduler_Model_Api extends Mage_Api_Model_Resource_Abstract
     /**
      * Run task
      *
-     * @param $code
+     * @param        $code
      * @return array
      */
     public function runNow($code)
@@ -31,8 +31,8 @@ class Aoe_Scheduler_Model_Api extends Mage_Api_Model_Resource_Abstract
     /**
      * Schedule task
      *
-     * @param $code
-     * @param null $time
+     * @param        $code
+     * @param  null  $time
      * @return array
      */
     public function schedule($code, $time = null)
@@ -48,7 +48,7 @@ class Aoe_Scheduler_Model_Api extends Mage_Api_Model_Resource_Abstract
     /**
      * Get info
      *
-     * @param $id
+     * @param         $id
      * @return string
      */
     public function info($id)

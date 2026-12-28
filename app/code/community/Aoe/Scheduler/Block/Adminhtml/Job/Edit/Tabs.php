@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Job edit tabs container
  *
@@ -9,7 +10,6 @@ class Aoe_Scheduler_Block_Adminhtml_Job_Edit_Tabs extends Mage_Adminhtml_Block_W
 {
     /**
      * Internal constructor
-     *
      */
     protected function _construct()
     {

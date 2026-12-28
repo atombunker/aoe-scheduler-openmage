@@ -8,14 +8,13 @@
  */
 class Aoe_Scheduler_Model_ProcessManager
 {
-
-    const XML_PATH_MARK_AS_ERROR = 'system/cron/mark_as_error_after';
-    const XML_PATH_MAX_JOB_RUNTIME = 'system/cron/max_job_runtime';
+    public const XML_PATH_MARK_AS_ERROR = 'system/cron/mark_as_error_after';
+    public const XML_PATH_MAX_JOB_RUNTIME = 'system/cron/max_job_runtime';
 
     /**
      * Get all schedules running on this server
      *
-     * @param string $host
+     * @param  string $host
      * @return object
      */
     public function getAllRunningSchedules($host = null)
@@ -31,21 +30,21 @@ class Aoe_Scheduler_Model_ProcessManager
     /**
      * Get all schedules marked as to be killed
      *
-     * @param string|null $host
+     * @param  null|string $host
      * @return object
      */
     public function getAllKillRequests($host = null)
     {
         $collection = $this->getAllRunningSchedules($host);
-        $collection->addFieldToFilter('kill_request', array('lt' => date('Y-m-d H:i:00', time()+60)));
+        $collection->addFieldToFilter('kill_request', ['lt' => date('Y-m-d H:i:00', time() + 60)]);
         return $collection;
     }
 
     /**
      * Check if there's already a job running with the given code
      *
-     * @param string $jobCode
-     * @param int $ignoreId
+     * @param  string $jobCode
+     * @param  int    $ignoreId
      * @return bool
      */
     public function isJobCodeRunning($jobCode, $ignoreId = null)
@@ -55,7 +54,7 @@ class Aoe_Scheduler_Model_ProcessManager
             ->addFieldToFilter('status', Aoe_Scheduler_Model_Schedule::STATUS_RUNNING)
             ->addFieldToFilter('job_code', $jobCode);
         if (!is_null($ignoreId)) {
-            $collection->addFieldToFilter('schedule_id', array('neq' => $ignoreId));
+            $collection->addFieldToFilter('schedule_id', ['neq' => $ignoreId]);
         }
         foreach ($collection as $schedule) { /* @var $schedule Aoe_Scheduler_Model_Schedule */
             $alive = $schedule->isAlive();
@@ -74,7 +73,7 @@ class Aoe_Scheduler_Model_ProcessManager
      */
     public function checkRunningJobs()
     {
-        $maxJobRuntime = intval(Mage::getStoreConfig(self::XML_PATH_MAX_JOB_RUNTIME));
+        $maxJobRuntime = (int) (Mage::getStoreConfig(self::XML_PATH_MAX_JOB_RUNTIME));
 
         if ($maxJobRuntime) {
             foreach ($this->getAllRunningSchedules(gethostname()) as $schedule) { /* @var $schedule Aoe_Scheduler_Model_Schedule */
@@ -89,12 +88,12 @@ class Aoe_Scheduler_Model_ProcessManager
 
         // fallback (where process cannot be checked or if one of the servers disappeared)
         // if a task wasn't seen for some time it will be marked as error
-        $markAsErrorAfter = intval(Mage::getStoreConfig(self::XML_PATH_MARK_AS_ERROR));
-        $maxAge = time() - ($markAsErrorAfter > 0 ? $markAsErrorAfter : 5 ) * 60;
+        $markAsErrorAfter = (int) (Mage::getStoreConfig(self::XML_PATH_MARK_AS_ERROR));
+        $maxAge = time() - ($markAsErrorAfter > 0 ? $markAsErrorAfter : 5) * 60;
         if ($markAsErrorAfter) {
             $schedules = Mage::getModel('cron/schedule')->getCollection()/* @var $schedules Mage_Cron_Model_Resource_Schedule_Collection */
-            ->addFieldToFilter('status', Aoe_Scheduler_Model_Schedule::STATUS_RUNNING)
-                ->addFieldToFilter('last_seen', array('lt' => date('Y-m-d H:i:00', $maxAge)))
+                ->addFieldToFilter('status', Aoe_Scheduler_Model_Schedule::STATUS_RUNNING)
+                ->addFieldToFilter('last_seen', ['lt' => date('Y-m-d H:i:00', $maxAge)])
                 ->load();
 
             foreach ($schedules as $schedule) { /* @var $schedule Aoe_Scheduler_Model_Schedule */
@@ -110,10 +109,10 @@ class Aoe_Scheduler_Model_ProcessManager
         // by robinfritze. @see https://github.com/AOEpeople/Aoe_Scheduler/issues/40#issuecomment-67749476
         $schedules = Mage::getModel('cron/schedule')->getCollection() /* @var $schedules Mage_Cron_Model_Resource_Schedule_Collection */
             ->addFieldToFilter('status', Aoe_Scheduler_Model_Schedule::STATUS_RUNNING)
-            ->addFieldToFilter('last_seen', array('null' => true))
-            ->addFieldToFilter('host', array('null' => true))
-            ->addFieldToFilter('pid', array('null' => true))
-            ->addFieldToFilter('scheduled_at', array('lt' => date('Y-m-d H:i:00', $maxAge)))
+            ->addFieldToFilter('last_seen', ['null' => true])
+            ->addFieldToFilter('host', ['null' => true])
+            ->addFieldToFilter('pid', ['null' => true])
+            ->addFieldToFilter('scheduled_at', ['lt' => date('Y-m-d H:i:00', $maxAge)])
             ->load();
 
         foreach ($schedules->getIterator() as $schedule) { /* @var $schedule Aoe_Scheduler_Model_Schedule */
@@ -129,18 +128,17 @@ class Aoe_Scheduler_Model_ProcessManager
          */
         $schedules = Mage::getModel('cron/schedule')->getCollection() /* @var $schedules Mage_Cron_Model_Resource_Schedule_Collection */
             ->addFieldToFilter('status', Aoe_Scheduler_Model_Schedule::STATUS_RUNNING)
-            ->addFieldToFilter('last_seen', array('null' => true))
-            ->addFieldToFilter('host', array('null' => true))
-            ->addFieldToFilter('pid', array('null' => true))
-            ->addFieldToFilter('scheduled_at', array('null' => true))
-            ->addFieldToFilter('created_at', array('lt' => date('Y-m-d H:i:00', $maxAge)))
+            ->addFieldToFilter('last_seen', ['null' => true])
+            ->addFieldToFilter('host', ['null' => true])
+            ->addFieldToFilter('pid', ['null' => true])
+            ->addFieldToFilter('scheduled_at', ['null' => true])
+            ->addFieldToFilter('created_at', ['lt' => date('Y-m-d H:i:00', $maxAge)])
             ->load();
 
         foreach ($schedules->getIterator() as $schedule) { /* @var $schedule Aoe_Scheduler_Model_Schedule */
             $schedule->setLastSeen(date(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT));
             $schedule->markAsDisappeared(sprintf('Process "%s" (id: %s) cannot be found anymore', $schedule->getJobCode(), $schedule->getId()));
         }
-
     }
 
     /**

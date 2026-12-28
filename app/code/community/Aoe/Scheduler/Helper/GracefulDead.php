@@ -8,7 +8,6 @@
  */
 class Aoe_Scheduler_Helper_GracefulDead
 {
-
     /**
      * Configure graceful dead
      */
@@ -16,11 +15,11 @@ class Aoe_Scheduler_Helper_GracefulDead
     {
         static $configured = false;
         if (!$configured) {
-            register_shutdown_function(array('Aoe_Scheduler_Helper_GracefulDead', 'beforeDyingShutdown'));
+            register_shutdown_function(['Aoe_Scheduler_Helper_GracefulDead', 'beforeDyingShutdown']);
             if (extension_loaded('pcntl') && function_exists('pcntl_signal')) {
-                declare(ticks = 1);
-                pcntl_signal(SIGINT, array('Aoe_Scheduler_Helper_GracefulDead', 'beforeDyingSigint')); // CTRL + C
-                pcntl_signal(SIGTERM, array('Aoe_Scheduler_Helper_GracefulDead', 'beforeDyingSigterm')); // kill <pid>
+                declare(ticks=1);
+                pcntl_signal(SIGINT, ['Aoe_Scheduler_Helper_GracefulDead', 'beforeDyingSigint']); // CTRL + C
+                pcntl_signal(SIGTERM, ['Aoe_Scheduler_Helper_GracefulDead', 'beforeDyingSigterm']); // kill <pid>
             }
             $configured = true;
         }
@@ -52,9 +51,9 @@ class Aoe_Scheduler_Helper_GracefulDead
         // Try to find out where (and why) the job died.
         $e = new Exception();
 
-        $message = 'TRIGGER: shutdown function' . PHP_EOL .
-            'Last error: ' . PHP_EOL . print_r(error_get_last(), true) . PHP_EOL .
-            'Backlog: ' . PHP_EOL . $e;
+        $message = 'TRIGGER: shutdown function' . PHP_EOL
+            . 'Last error: ' . PHP_EOL . print_r(error_get_last(), true) . PHP_EOL
+            . 'Backlog: ' . PHP_EOL . $e;
 
         self::beforeDying($message, false);
     }

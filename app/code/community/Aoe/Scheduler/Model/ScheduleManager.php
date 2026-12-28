@@ -8,8 +8,8 @@
  */
 class Aoe_Scheduler_Model_ScheduleManager
 {
-    const XML_PATH_HISTORY_MAXNO = 'system/cron/maxNoOfSuccessfulTasks';
-    const CACHE_KEY_SCHEDULER_LASTRUNS = 'cron_lastruns';
+    public const XML_PATH_HISTORY_MAXNO = 'system/cron/maxNoOfSuccessfulTasks';
+    public const CACHE_KEY_SCHEDULER_LASTRUNS = 'cron_lastruns';
 
     /**
      * Mark missed schedule records by changing status
@@ -21,13 +21,13 @@ class Aoe_Scheduler_Model_ScheduleManager
     {
         $schedules = Mage::getModel('cron/schedule')->getCollection()
             ->addFieldToFilter('status', Aoe_Scheduler_Model_Schedule::STATUS_PENDING)
-            ->addFieldToFilter('scheduled_at', array('lt' => date(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT)))
+            ->addFieldToFilter('scheduled_at', ['lt' => date(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT)])
             ->addOrder('scheduled_at', 'DESC')
             ->load();
 
-        Mage::getSingleton('cron/schedule')->getResource()->beginTransaction(TRUE);
+        Mage::getSingleton('cron/schedule')->getResource()->beginTransaction(true);
         try {
-            $seenJobs = array();
+            $seenJobs = [];
             foreach ($schedules as $key => $schedule) {
                 /* @var Aoe_Scheduler_Model_Schedule $schedule */
                 if (isset($seenJobs[$schedule->getJobCode()])) {
@@ -37,7 +37,7 @@ class Aoe_Scheduler_Model_ScheduleManager
                     $updated = $schedule->getResource()->trySetJobStatusAtomic(
                         $schedule->getId(),
                         $schedule->getStatus(),
-                        Aoe_Scheduler_Model_Schedule::STATUS_PENDING
+                        Aoe_Scheduler_Model_Schedule::STATUS_PENDING,
                     );
                     if ($updated) {
                         $schedule->save();
@@ -63,21 +63,21 @@ class Aoe_Scheduler_Model_ScheduleManager
      *
      * @return Mage_Cron_Model_Resource_Schedule_Collection
      */
-    public function getPendingSchedules(array $whitelist = array(), array $blacklist = array())
+    public function getPendingSchedules(array $whitelist = [], array $blacklist = [])
     {
         $pendingSchedules = Mage::getModel('cron/schedule')->getCollection()
             ->addFieldToFilter('status', Aoe_Scheduler_Model_Schedule::STATUS_PENDING)
-            ->addFieldToFilter('scheduled_at', array('lt' => date(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT)))
+            ->addFieldToFilter('scheduled_at', ['lt' => date(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT)])
             ->addOrder('scheduled_at', 'ASC');
 
-        $whitelist = array_filter(array_map('trim', $whitelist));
+        $whitelist = array_filter(array_map(trim(...), $whitelist));
         if (!empty($whitelist)) {
-            $pendingSchedules->addFieldToFilter('job_code', array('in' => $whitelist));
+            $pendingSchedules->addFieldToFilter('job_code', ['in' => $whitelist]);
         }
 
-        $blacklist = array_filter(array_map('trim', $blacklist));
+        $blacklist = array_filter(array_map(trim(...), $blacklist));
         if (!empty($blacklist)) {
-            $pendingSchedules->addFieldToFilter('job_code', array('nin' => $blacklist));
+            $pendingSchedules->addFieldToFilter('job_code', ['nin' => $blacklist]);
         }
 
         return $pendingSchedules;
@@ -88,10 +88,10 @@ class Aoe_Scheduler_Model_ScheduleManager
      *
      * (Instead of reusing existing one - which results in loosing the history - create a new one every time)
      *
-     * @param $jobCode
+     * @param                                     $jobCode
      * @return Aoe_Scheduler_Model_Schedule|false
      */
-    public function getScheduleForAlwaysJob($jobCode, $reason=null)
+    public function getScheduleForAlwaysJob($jobCode, $reason = null)
     {
         $processManager = Mage::getModel('aoe_scheduler/processManager'); /* @var $processManager Aoe_Scheduler_Model_ProcessManager */
         if (!$processManager->isJobCodeRunning($jobCode)) {
@@ -168,7 +168,7 @@ class Aoe_Scheduler_Model_ScheduleManager
         /**
          * save time schedules generation was ran with no expiration
          */
-        Mage::app()->saveCache(time(), Mage_Cron_Model_Observer::CACHE_KEY_LAST_SCHEDULE_GENERATE_AT, array('crontab'), null);
+        Mage::app()->saveCache(time(), Mage_Cron_Model_Observer::CACHE_KEY_LAST_SCHEDULE_GENERATE_AT, ['crontab'], null);
 
         $this->deleteDuplicates();
 
@@ -190,7 +190,7 @@ class Aoe_Scheduler_Model_ScheduleManager
     /**
      * Flushed all future pending schedules.
      *
-     * @param string $jobCode
+     * @param  string $jobCode
      * @return $this
      */
     public function flushSchedules($jobCode = null)
@@ -198,7 +198,7 @@ class Aoe_Scheduler_Model_ScheduleManager
         /* @var $pendingSchedules Mage_Cron_Model_Resource_Schedule_Collection */
         $pendingSchedules = Mage::getModel('cron/schedule')->getCollection()
             ->addFieldToFilter('status', Aoe_Scheduler_Model_Schedule::STATUS_PENDING)
-            ->addFieldToFilter('scheduled_at', array('gt' => date(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT)))
+            ->addFieldToFilter('scheduled_at', ['gt' => date(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT)])
             ->addOrder('scheduled_at', 'ASC');
         if (!empty($jobCode)) {
             $pendingSchedules->addFieldToFilter('job_code', $jobCode);
@@ -207,7 +207,7 @@ class Aoe_Scheduler_Model_ScheduleManager
             /* @var Aoe_Scheduler_Model_Schedule $schedule */
             $schedule->delete();
         }
-        Mage::app()->saveCache(0, Mage_Cron_Model_Observer::CACHE_KEY_LAST_SCHEDULE_GENERATE_AT, array('crontab'), null);
+        Mage::app()->saveCache(0, Mage_Cron_Model_Observer::CACHE_KEY_LAST_SCHEDULE_GENERATE_AT, ['crontab'], null);
         return $this;
     }
 
@@ -223,7 +223,7 @@ class Aoe_Scheduler_Model_ScheduleManager
         foreach ($schedules as $key => $schedule) { /* @var Aoe_Scheduler_Model_Schedule $schedule */
             $schedule->delete();
         }
-        Mage::app()->saveCache(0, Mage_Cron_Model_Observer::CACHE_KEY_LAST_SCHEDULE_GENERATE_AT, array('crontab'), null);
+        Mage::app()->saveCache(0, Mage_Cron_Model_Observer::CACHE_KEY_LAST_SCHEDULE_GENERATE_AT, ['crontab'], null);
         return $this;
     }
 
@@ -240,14 +240,14 @@ class Aoe_Scheduler_Model_ScheduleManager
             return $this;
         }
 
-        $exists = array();
-        foreach ($this->getPendingSchedules(array($job->getJobCode()), array()) as $schedule) {
+        $exists = [];
+        foreach ($this->getPendingSchedules([$job->getJobCode()], []) as $schedule) {
             /* @var Aoe_Scheduler_Model_Schedule $schedule */
             $exists[$schedule->getJobCode() . '/' . $schedule->getScheduledAt()] = 1;
         }
 
         $now = time();
-        $scheduleAheadFor = Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_SCHEDULE_AHEAD_FOR)*60;
+        $scheduleAheadFor = Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_SCHEDULE_AHEAD_FOR) * 60;
         $timeAhead = $now + $scheduleAheadFor;
 
         $schedule = Mage::getModel('cron/schedule'); /* @var $schedule Aoe_Scheduler_Model_Schedule */
@@ -256,7 +256,7 @@ class Aoe_Scheduler_Model_ScheduleManager
 
         for ($time = $now + 60; $time < $timeAhead; $time += 60) {
             $ts = date('Y-m-d H:i:00', $time);
-            if (!empty($exists[$job->getJobCode().'/'.$ts])) {
+            if (!empty($exists[$job->getJobCode() . '/' . $ts])) {
                 // already scheduled
                 continue;
             }
@@ -287,24 +287,24 @@ class Aoe_Scheduler_Model_ScheduleManager
         $startTime = microtime(true);
 
         $history = Mage::getModel('cron/schedule')->getCollection()
-            ->addFieldToFilter('status', array('nin' => array(
+            ->addFieldToFilter('status', ['nin' => [
                 Aoe_Scheduler_Model_Schedule::STATUS_PENDING,
-                Aoe_Scheduler_Model_Schedule::STATUS_RUNNING
-            )))
+                Aoe_Scheduler_Model_Schedule::STATUS_RUNNING,
+            ]])
             ->load();
 
-        $historyLifetimes = array(
-            Aoe_Scheduler_Model_Schedule::STATUS_KILLED =>          Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_SUCCESS)*60,
-            Aoe_Scheduler_Model_Schedule::STATUS_DISAPPEARED =>     Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_FAILURE)*60,
-            Aoe_Scheduler_Model_Schedule::STATUS_DIDNTDOANYTHING => Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_SUCCESS)*60,
-            Aoe_Scheduler_Model_Schedule::STATUS_SUCCESS =>         Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_SUCCESS)*60,
-            Aoe_Scheduler_Model_Schedule::STATUS_REPEAT =>          Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_SUCCESS)*60,
-            Aoe_Scheduler_Model_Schedule::STATUS_MISSED =>          Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_FAILURE)*60,
-            Aoe_Scheduler_Model_Schedule::STATUS_SKIP_PILINGUP =>   Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_FAILURE)*60,
-            Aoe_Scheduler_Model_Schedule::STATUS_ERROR =>           Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_FAILURE)*60,
-            Aoe_Scheduler_Model_Schedule::STATUS_DIED =>            Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_FAILURE)*60,
-            Aoe_Scheduler_Model_Schedule::STATUS_SKIP_OTHERJOBRUNNING => Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_FAILURE)*60,
-        );
+        $historyLifetimes = [
+            Aoe_Scheduler_Model_Schedule::STATUS_KILLED =>          Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_SUCCESS) * 60,
+            Aoe_Scheduler_Model_Schedule::STATUS_DISAPPEARED =>     Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_FAILURE) * 60,
+            Aoe_Scheduler_Model_Schedule::STATUS_DIDNTDOANYTHING => Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_SUCCESS) * 60,
+            Aoe_Scheduler_Model_Schedule::STATUS_SUCCESS =>         Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_SUCCESS) * 60,
+            Aoe_Scheduler_Model_Schedule::STATUS_REPEAT =>          Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_SUCCESS) * 60,
+            Aoe_Scheduler_Model_Schedule::STATUS_MISSED =>          Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_FAILURE) * 60,
+            Aoe_Scheduler_Model_Schedule::STATUS_SKIP_PILINGUP =>   Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_FAILURE) * 60,
+            Aoe_Scheduler_Model_Schedule::STATUS_ERROR =>           Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_FAILURE) * 60,
+            Aoe_Scheduler_Model_Schedule::STATUS_DIED =>            Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_FAILURE) * 60,
+            Aoe_Scheduler_Model_Schedule::STATUS_SKIP_OTHERJOBRUNNING => Mage::getStoreConfig(Mage_Cron_Model_Observer::XML_PATH_HISTORY_FAILURE) * 60,
+        ];
 
         $now = time();
         foreach ($history->getIterator() as $record) { /* @var $record Aoe_Scheduler_Model_Schedule */
@@ -316,7 +316,7 @@ class Aoe_Scheduler_Model_ScheduleManager
         }
 
         // save time history cleanup was ran with no expiration
-        Mage::app()->saveCache(time(), Mage_Cron_Model_Observer::CACHE_KEY_LAST_HISTORY_CLEANUP_AT, array('crontab'), null);
+        Mage::app()->saveCache(time(), Mage_Cron_Model_Observer::CACHE_KEY_LAST_HISTORY_CLEANUP_AT, ['crontab'], null);
 
 
         // delete successful tasks (beyond the configured max number of tasks to keep)
@@ -324,20 +324,18 @@ class Aoe_Scheduler_Model_ScheduleManager
         if ($maxNo) {
             $history = Mage::getModel('cron/schedule')->getCollection()
                 ->addFieldToFilter(
-                    array('status'),
-                    array(
-                        array('eq' => Aoe_Scheduler_Model_Schedule::STATUS_SUCCESS),
-                        array('eq' => Aoe_Scheduler_Model_Schedule::STATUS_REPEAT)
-                    )
+                    ['status'],
+                    [
+                        ['eq' => Aoe_Scheduler_Model_Schedule::STATUS_SUCCESS],
+                        ['eq' => Aoe_Scheduler_Model_Schedule::STATUS_REPEAT],
+                    ],
                 )
                 ->setOrder('finished_at', 'desc')
                 ->load();
-            $counter = array();
+            $counter = [];
             foreach ($history->getIterator() as $record) { /* @var $record Aoe_Scheduler_Model_Schedule */
                 $jobCode = $record->getJobCode();
-                if (!isset($counter[$jobCode])) {
-                    $counter[$jobCode] = 0;
-                }
+                $counter[$jobCode] ??= 0;
                 $counter[$jobCode]++;
                 if ($counter[$jobCode] > $maxNo) {
                     $record->delete();
@@ -362,7 +360,7 @@ class Aoe_Scheduler_Model_ScheduleManager
         $lastRuns = explode(',', $lastRuns);
         $lastRuns[] = time();
         $lastRuns = array_slice($lastRuns, -100);
-        Mage::app()->saveCache(implode(',', $lastRuns), self::CACHE_KEY_SCHEDULER_LASTRUNS, array('crontab'), null);
+        Mage::app()->saveCache(implode(',', $lastRuns), self::CACHE_KEY_SCHEDULER_LASTRUNS, ['crontab'], null);
     }
 
     /**
@@ -378,18 +376,18 @@ class Aoe_Scheduler_Model_ScheduleManager
             // not enough data points
             return false;
         }
-        $gaps = array();
+        $gaps = [];
         foreach ($lastRuns as $index => $run) {
             if ($index > 0) {
-                $gaps[$index] = intval($run) - intval($lastRuns[$index-1]);
+                $gaps[$index] = (int) $run - (int) ($lastRuns[$index - 1]);
             }
         }
-        return array(
+        return [
             'average' => round((array_sum($gaps) / count($gaps)) / 60, 2),
             'max' => round(max($gaps) / 60, 2),
             'min' => round(min($gaps) / 60, 2),
             'count' => count($gaps),
-            'last' => end($lastRuns)
-        );
+            'last' => end($lastRuns),
+        ];
     }
 }

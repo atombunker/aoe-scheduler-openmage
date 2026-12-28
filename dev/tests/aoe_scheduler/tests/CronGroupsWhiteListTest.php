@@ -2,7 +2,7 @@
 
 class CronGroupsWhiteListTest extends AbstractTest
 {
-    protected $groups = array();
+    protected $groups = [];
 
     protected function setUp(): void
     {
@@ -45,7 +45,7 @@ class CronGroupsWhiteListTest extends AbstractTest
         }
 
         // fake schedule generation to avoid it to be generated on the next run:
-        Mage::app()->saveCache(time(), Mage_Cron_Model_Observer::CACHE_KEY_LAST_SCHEDULE_GENERATE_AT, array('crontab'), null);
+        Mage::app()->saveCache(time(), Mage_Cron_Model_Observer::CACHE_KEY_LAST_SCHEDULE_GENERATE_AT, ['crontab'], null);
     }
 
     /**
@@ -53,9 +53,8 @@ class CronGroupsWhiteListTest extends AbstractTest
      */
     public function scheduleJobAndRunCron()
     {
-
         foreach ($this->schedules as $schedule) { /* @var $schedule Aoe_Scheduler_Model_Schedule */
-            $this->assertEquals(Aoe_Scheduler_Model_Schedule::STATUS_PENDING, $schedule->refresh()->getStatus());
+            self::assertEquals(Aoe_Scheduler_Model_Schedule::STATUS_PENDING, $schedule->refresh()->getStatus());
             // echo "Job code: {$schedule->getJobCode()}, Id: {$schedule->getId()}, Groups: " . $schedule->getJob()->getGroups() . "\n";
         }
 
@@ -64,26 +63,26 @@ class CronGroupsWhiteListTest extends AbstractTest
         $map = $helper->getGroupsToJobsMap();
 
         foreach ($this->groups as $group) {
-            $this->assertArrayHasKey($group, $map);
+            self::assertArrayHasKey($group, $map);
         }
-        $this->assertTrue(in_array($this->schedules['jobWithGroupA']->getJobCode(), $map[$this->groups['groupA']]));
-        $this->assertTrue(in_array($this->schedules['jobWithGroupB']->getJobCode(), $map[$this->groups['groupB']]));
-        $this->assertTrue(in_array($this->schedules['jobWithGroupAandB']->getJobCode(), $map[$this->groups['groupA']]));
-        $this->assertTrue(in_array($this->schedules['jobWithGroupAandB']->getJobCode(), $map[$this->groups['groupB']]));
+        self::assertTrue(in_array($this->schedules['jobWithGroupA']->getJobCode(), $map[$this->groups['groupA']]));
+        self::assertTrue(in_array($this->schedules['jobWithGroupB']->getJobCode(), $map[$this->groups['groupB']]));
+        self::assertTrue(in_array($this->schedules['jobWithGroupAandB']->getJobCode(), $map[$this->groups['groupA']]));
+        self::assertTrue(in_array($this->schedules['jobWithGroupAandB']->getJobCode(), $map[$this->groups['groupB']]));
 
-        $includeJobs = $helper->addGroupJobs(array(), array($this->groups['groupA']));
-        $this->assertTrue(in_array($this->schedules['jobWithGroupA']->getJobCode(), $includeJobs));
-        $this->assertTrue(in_array($this->schedules['jobWithGroupAandB']->getJobCode(), $includeJobs));
+        $includeJobs = $helper->addGroupJobs([], [$this->groups['groupA']]);
+        self::assertTrue(in_array($this->schedules['jobWithGroupA']->getJobCode(), $includeJobs));
+        self::assertTrue(in_array($this->schedules['jobWithGroupAandB']->getJobCode(), $includeJobs));
 
-        $includeJobs = $helper->addGroupJobs(array(), array($this->groups['groupB']));
-        $this->assertTrue(in_array($this->schedules['jobWithGroupB']->getJobCode(), $includeJobs));
-        $this->assertTrue(in_array($this->schedules['jobWithGroupAandB']->getJobCode(), $includeJobs));
+        $includeJobs = $helper->addGroupJobs([], [$this->groups['groupB']]);
+        self::assertTrue(in_array($this->schedules['jobWithGroupB']->getJobCode(), $includeJobs));
+        self::assertTrue(in_array($this->schedules['jobWithGroupAandB']->getJobCode(), $includeJobs));
 
         $sameRequest = false;
 
         if ($sameRequest) {
             // dispatch event
-            $event = new Varien_Event_Observer(array('include_groups' => array($this->groups['groupA'])));
+            $event = new Varien_Event_Observer(['include_groups' => [$this->groups['groupA']]]);
             $observer = new Aoe_Scheduler_Model_Observer();
             $observer->dispatch($event);
         } else {
@@ -92,9 +91,8 @@ class CronGroupsWhiteListTest extends AbstractTest
 
         //$this->exec('cd ' . Mage::getBaseDir() . '/shell && php scheduler.php --action wait');
 
-        $this->assertEquals(Aoe_Scheduler_Model_Schedule::STATUS_SUCCESS, $this->schedules['jobWithGroupA']->refresh()->getStatus());
-        $this->assertEquals(Aoe_Scheduler_Model_Schedule::STATUS_PENDING, $this->schedules['jobWithGroupB']->refresh()->getStatus());
-        $this->assertEquals(Aoe_Scheduler_Model_Schedule::STATUS_SUCCESS, $this->schedules['jobWithGroupAandB']->refresh()->getStatus());
+        self::assertEquals(Aoe_Scheduler_Model_Schedule::STATUS_SUCCESS, $this->schedules['jobWithGroupA']->refresh()->getStatus());
+        self::assertEquals(Aoe_Scheduler_Model_Schedule::STATUS_PENDING, $this->schedules['jobWithGroupB']->refresh()->getStatus());
+        self::assertEquals(Aoe_Scheduler_Model_Schedule::STATUS_SUCCESS, $this->schedules['jobWithGroupAandB']->refresh()->getStatus());
     }
-
 }

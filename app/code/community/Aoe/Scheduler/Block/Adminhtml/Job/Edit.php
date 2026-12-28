@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Job edit container
  *
@@ -7,7 +8,6 @@
  */
 class Aoe_Scheduler_Block_Adminhtml_Job_Edit extends Mage_Adminhtml_Block_Widget_Form_Container
 {
-
     public function __construct()
     {
         parent::__construct();
@@ -21,7 +21,6 @@ class Aoe_Scheduler_Block_Adminhtml_Job_Edit extends Mage_Adminhtml_Block_Widget
 
     /**
      * Internal constructor
-     *
      */
     protected function _construct()
     {
@@ -63,6 +62,6 @@ class Aoe_Scheduler_Block_Adminhtml_Job_Edit extends Mage_Adminhtml_Block_Widget
      */
     public function getSaveUrl()
     {
-        return $this->getUrl('*/*/save', array('_current'=>true, 'back'=>null));
+        return $this->getUrl('*/*/save', ['_current' => true, 'back' => null]);
     }
 }

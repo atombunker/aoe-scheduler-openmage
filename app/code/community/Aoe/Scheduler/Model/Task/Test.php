@@ -8,12 +8,11 @@
  */
 class Aoe_Scheduler_Model_Task_Test
 {
-
     /**
      * General purpose test task.
      * Behavior can be controlled via parameters
      *
-     * @param Aoe_Scheduler_Model_Schedule $schedule
+     * @param  Aoe_Scheduler_Model_Schedule $schedule
      * @return string
      * @throws Exception
      */
@@ -55,22 +54,22 @@ class Aoe_Scheduler_Model_Task_Test
 
 
         // Simulating ETA;
-//        $starttime = time();
-//        // $endtime = $starttime + rand(180, 360);
-//        $endtime = $starttime + $duration;
-//        $schedule
-//            ->setEta(date(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT, $endtime))
-//            ->save();
-//        while ($endtime > time()) {
-//            sleep(5);
-//            $schedule
-//                ->setProgressMessage('Work in progress. Time spent: ' . (time() - $starttime))
-//                ->setEta(date(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT, $endtime))
-//                ->save();
-//        }
-//
-//        $schedule
-//            ->setProgressMessage('')
-//            ->save();
+        //        $starttime = time();
+        //        // $endtime = $starttime + rand(180, 360);
+        //        $endtime = $starttime + $duration;
+        //        $schedule
+        //            ->setEta(date(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT, $endtime))
+        //            ->save();
+        //        while ($endtime > time()) {
+        //            sleep(5);
+        //            $schedule
+        //                ->setProgressMessage('Work in progress. Time spent: ' . (time() - $starttime))
+        //                ->setEta(date(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT, $endtime))
+        //                ->save();
+        //        }
+        //
+        //        $schedule
+        //            ->setProgressMessage('')
+        //            ->save();
     }
 }

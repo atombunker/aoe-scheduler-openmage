@@ -2,13 +2,13 @@
 
 abstract class AbstractTest extends \PHPUnit\Framework\TestCase
 {
-    protected array $jobs = array();
-    protected array $schedules = array();
+    protected array $jobs = [];
+    protected array $schedules = [];
 
     protected function setUp(): void
     {
         parent::setUp();
-        require_once(MAGENTO_ROOT . '/app/Mage.php' );
+        require_once(MAGENTO_ROOT . '/app/Mage.php');
         Mage::app();
 
         // delete all schedules
@@ -44,37 +44,37 @@ abstract class AbstractTest extends \PHPUnit\Framework\TestCase
      */
     public function runCronAlwaysProvider()
     {
-        return array(
-            array(function () {
+        return [
+            [function () {
                 // trigger dispatch
                 $observer = Mage::getModel('aoe_scheduler/observer'); /* @var $observer Aoe_Scheduler_Model_Observer */
                 $observer->dispatchAlways(new Varien_Event_Observer());
-            }),
-            array(function () {
+            }],
+            [function () {
                 shell_exec('php ' . Mage::getBaseDir() . '/cron.php');
                 shell_exec('cd ' . Mage::getBaseDir() . '/shell && php scheduler.php --action wait');
-            }),
-            array(function () {
+            }],
+            [function () {
                 shell_exec('/bin/sh ' . Mage::getBaseDir() . '/cron.sh');
                 shell_exec('cd ' . Mage::getBaseDir() . '/shell && php scheduler.php --action wait');
-            }),
-            array(function () {
+            }],
+            [function () {
                 shell_exec('/bin/sh ' . Mage::getBaseDir() . '/cron.sh cron.php -mdefault 1');
                 shell_exec('cd ' . Mage::getBaseDir() . '/shell && php scheduler.php --action wait');
-            }),
-            array(function () {
+            }],
+            [function () {
                 shell_exec('cd ' . Mage::getBaseDir() . '/shell && php scheduler.php --action cron --mode default');
                 shell_exec('cd ' . Mage::getBaseDir() . '/shell && php scheduler.php --action wait');
-            }),
-            array(function () {
+            }],
+            [function () {
                 shell_exec('/bin/bash ' . Mage::getBaseDir() . '/scheduler_cron.sh');
                 shell_exec('cd ' . Mage::getBaseDir() . '/shell && php scheduler.php --action wait');
-            }),
-            array(function () {
+            }],
+            [function () {
                 shell_exec('/bin/bash ' . Mage::getBaseDir() . '/scheduler_cron.sh --mode default');
                 shell_exec('cd ' . Mage::getBaseDir() . '/shell && php scheduler.php --action wait');
-            })
-        );
+            }],
+        ];
     }
 
     /**
@@ -82,38 +82,38 @@ abstract class AbstractTest extends \PHPUnit\Framework\TestCase
      *
      * @return array
      */
-    public function runCronDefaultProvider()
+    public static function runCronDefaultProvider()
     {
-        return array(
-            array(function () {
+        return [
+            [function () {
                 // trigger dispatch
                 $observer = Mage::getModel('aoe_scheduler/observer'); /* @var $observer Aoe_Scheduler_Model_Observer */
                 $observer->dispatch(new Varien_Event_Observer());
-            }),
-            array(function () {
+            }],
+            [function () {
                 shell_exec('php ' . Mage::getBaseDir() . '/cron.php');
                 shell_exec('cd ' . Mage::getBaseDir() . '/shell && php scheduler.php --action wait');
-            }),
-            array(function () {
+            }],
+            [function () {
                 shell_exec('/bin/sh ' . Mage::getBaseDir() . '/cron.sh');
                 shell_exec('cd ' . Mage::getBaseDir() . '/shell && php scheduler.php --action wait');
-            }),
-            array(function () {
+            }],
+            [function () {
                 shell_exec('/bin/sh ' . Mage::getBaseDir() . '/cron.sh cron.php -mdefault 1');
                 shell_exec('cd ' . Mage::getBaseDir() . '/shell && php scheduler.php --action wait');
-            }),
-            array(function () {
+            }],
+            [function () {
                 shell_exec('cd ' . Mage::getBaseDir() . '/shell && php scheduler.php --action cron --mode default');
                 shell_exec('cd ' . Mage::getBaseDir() . '/shell && php scheduler.php --action wait');
-            }),
-            array(function () {
+            }],
+            [function () {
                 shell_exec('/bin/bash ' . Mage::getBaseDir() . '/scheduler_cron.sh');
                 shell_exec('cd ' . Mage::getBaseDir() . '/shell && php scheduler.php --action wait');
-            }),
-            array(function () {
+            }],
+            [function () {
                 shell_exec('/bin/bash ' . Mage::getBaseDir() . '/scheduler_cron.sh --mode default');
                 shell_exec('cd ' . Mage::getBaseDir() . '/shell && php scheduler.php --action wait');
-            })
-        );
+            }],
+        ];
     }
 }

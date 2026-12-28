@@ -9,7 +9,7 @@ $tableName = $installer->getTable('cron_schedule');
 $installer->getConnection()->addColumn(
     $tableName,
     'last_seen',
-    "timestamp NULL DEFAULT NULL COMMENT 'Last seen'"
+    "timestamp NULL DEFAULT NULL COMMENT 'Last seen'",
 );
 
 $installer->endSetup();

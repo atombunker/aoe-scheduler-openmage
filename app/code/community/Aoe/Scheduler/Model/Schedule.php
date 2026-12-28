@@ -3,75 +3,76 @@
 /**
  * Schedule
  *
- * @method string setJobCode($jobCode)
- * @method string getJobCode()
- * @method $this setMessages($messages)
- * @method string getMessages()
- * @method $this setExecutedAt($executedAt)
- * @method string|null getExecutedAt()
- * @method $this setCreatedAt($createdAt)
- * @method string getCreatedAt()
- * @method $this setScheduledAt($scheduledAt)
- * @method string|null getScheduledAt()
- * @method $this setStatus($status)
- * @method string getStatus()
- * @method $this setFinishedAt($finishedAt)
- * @method string|null getFinishedAt()
- * @method $this setParameters($parameters)
- * @method $this setEta($eta)
- * @method string getEta()
- * @method $this setHost($host)
- * @method string getHost()
- * @method $this setPid($pid)
- * @method string getPid()
- * @method $this setProgressMessage($progressMessage)
- * @method string getProgressMessage()
- * @method $this setLastSeen($lastSeen)
- * @method string|null getLastSeen()
- * @method $this setScheduledBy($scheduledBy)
- * @method string getScheduledBy()
- * @method $this setScheduledReason($scheduledReason)
- * @method string getScheduledReason()
- * @method $this setKillRequest($killRequest)
- * @method string getKillRequest()
- * @method $this setRepetition($repetition)
- * @method string getRepetition()
+ * @method string                                setJobCode($jobCode)
+ * @method string                                getJobCode()
+ * @method $this                                 setMessages($messages)
+ * @method string                                getMessages()
+ * @method $this                                 setExecutedAt($executedAt)
+ * @method null|string                           getExecutedAt()
+ * @method $this                                 setCreatedAt($createdAt)
+ * @method string                                getCreatedAt()
+ * @method $this                                 setScheduledAt($scheduledAt)
+ * @method null|string                           getScheduledAt()
+ * @method $this                                 setStatus($status)
+ * @method string                                getStatus()
+ * @method $this                                 setFinishedAt($finishedAt)
+ * @method null|string                           getFinishedAt()
+ * @method $this                                 setParameters($parameters)
+ * @method $this                                 setEta($eta)
+ * @method string                                getEta()
+ * @method $this                                 setHost($host)
+ * @method string                                getHost()
+ * @method $this                                 setPid($pid)
+ * @method string                                getPid()
+ * @method $this                                 setProgressMessage($progressMessage)
+ * @method string                                getProgressMessage()
+ * @method $this                                 setLastSeen($lastSeen)
+ * @method null|string                           getLastSeen()
+ * @method $this                                 setScheduledBy($scheduledBy)
+ * @method string                                getScheduledBy()
+ * @method $this                                 setScheduledReason($scheduledReason)
+ * @method string                                getScheduledReason()
+ * @method $this                                 setKillRequest($killRequest)
+ * @method string                                getKillRequest()
+ * @method $this                                 setRepetition($repetition)
+ * @method string                                getRepetition()
  * @method Aoe_Scheduler_Model_Resource_Schedule getResource()
  * @method Aoe_Scheduler_Model_Resource_Schedule _getResource()
  */
 class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
 {
     // if a job returns 'repeat' it will be re-executed right away
-    const STATUS_REPEAT = 'repeat';
+    public const STATUS_REPEAT = 'repeat';
 
-    const STATUS_KILLED = 'killed';
-    const STATUS_DISAPPEARED = 'gone';
-    const STATUS_DIDNTDOANYTHING = 'nothing';
+    public const STATUS_KILLED = 'killed';
+    public const STATUS_DISAPPEARED = 'gone';
+    public const STATUS_DIDNTDOANYTHING = 'nothing';
 
-    const STATUS_SKIP_OTHERJOBRUNNING = 'other_job_running';
-    const STATUS_SKIP_WRONGUSER = 'wrong_user';
-    const STATUS_SKIP_PILINGUP = 'skipped';
+    public const STATUS_SKIP_OTHERJOBRUNNING = 'other_job_running';
+    public const STATUS_SKIP_WRONGUSER = 'wrong_user';
+    public const STATUS_SKIP_PILINGUP = 'skipped';
 
-    const STATUS_DIED = 'died'; // note that died != killed
+    public const STATUS_DIED = 'died'; // note that died != killed
 
-    const REASON_RUNNOW_WEB = 'run_now_web';
-    const REASON_SCHEDULENOW_WEB = 'schedule_now_web';
-    const REASON_RUNNOW_CLI = 'run_now_cli';
-    const REASON_SCHEDULENOW_CLI = 'schedule_now_cli';
-    const REASON_RUNNOW_API = 'run_now_api';
-    const REASON_SCHEDULENOW_API = 'schedule_now_api';
-    const REASON_GENERATESCHEDULES = 'generate_schedules';
-    const REASON_DEPENDENCY_ALL = 'dependency_all';
-    const REASON_DEPENDENCY_SUCCESS = 'dependency_success';
-    const REASON_DEPENDENCY_FAILURE = 'dependency_failure';
-    const REASON_ALWAYS = 'always';
-    const REASON_REPEAT = 'repeat';
+    public const REASON_RUNNOW_WEB = 'run_now_web';
+    public const REASON_SCHEDULENOW_WEB = 'schedule_now_web';
+    public const REASON_RUNNOW_CLI = 'run_now_cli';
+    public const REASON_SCHEDULENOW_CLI = 'schedule_now_cli';
+    public const REASON_RUNNOW_API = 'run_now_api';
+    public const REASON_SCHEDULENOW_API = 'schedule_now_api';
+    public const REASON_GENERATESCHEDULES = 'generate_schedules';
+    public const REASON_DEPENDENCY_ALL = 'dependency_all';
+    public const REASON_DEPENDENCY_SUCCESS = 'dependency_success';
+    public const REASON_DEPENDENCY_FAILURE = 'dependency_failure';
+    public const REASON_ALWAYS = 'always';
+    public const REASON_REPEAT = 'repeat';
 
     /**
      * Event name prefix for events that are dispatched by this class
      *
      * @var string
      */
+    #[\Override]
     protected $_eventPrefix = 'aoe_scheduler_schedule';
 
     /**
@@ -81,6 +82,7 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
      *
      * @var string
      */
+    #[\Override]
     protected $_eventObject = 'schedule';
 
     /**
@@ -113,13 +115,13 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
      *
      * @var array
      */
-    protected $errorSettingsBackup = array();
+    protected $errorSettingsBackup = [];
 
 
     /**
      * Initialize from job
      *
-     * @param Aoe_Scheduler_Model_Job $job
+     * @param  Aoe_Scheduler_Model_Job $job
      * @return $this
      */
     public function initializeFromJob(Aoe_Scheduler_Model_Job $job)
@@ -134,8 +136,8 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
     /**
      * Run this task now
      *
-     * @param bool $tryLockJob
-     * @param bool $forceRun
+     * @param  bool                         $tryLockJob
+     * @param  bool                         $forceRun
      * @return Aoe_Scheduler_Model_Schedule
      */
     public function runNow($tryLockJob = true, $forceRun = false)
@@ -159,7 +161,7 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
                 $this->getResource()->trySetJobStatusAtomic(
                     $this->getId(),
                     Aoe_Scheduler_Model_Schedule::STATUS_SKIP_OTHERJOBRUNNING,
-                    Aoe_Scheduler_Model_Schedule::STATUS_PENDING
+                    Aoe_Scheduler_Model_Schedule::STATUS_PENDING,
                 );
                 $this->log(sprintf('Job "%s" (id: %s) will not be executed because there is already another process with the same job code running. Skipping.', $this->getJobCode(), $this->getId()));
                 return $this;
@@ -199,8 +201,8 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
 
             Mage::register('currently_running_schedule', $this);
 
-            Mage::dispatchEvent('cron_' . $this->getJobCode() . '_before', array('schedule' => $this));
-            Mage::dispatchEvent('cron_before', array('schedule' => $this));
+            Mage::dispatchEvent('cron_' . $this->getJobCode() . '_before', ['schedule' => $this]);
+            Mage::dispatchEvent('cron_before', ['schedule' => $this]);
 
             Mage::unregister('current_cron_task');
             Mage::register('current_cron_task', $this);
@@ -214,7 +216,7 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
 
             try {
                 // this is where the magic happens
-                $messages = call_user_func_array($callback, array($this));
+                $messages = call_user_func_array($callback, [$this]);
 
                 $this->restoreErrorContext();
                 $this->_stopBufferToMessages();
@@ -228,7 +230,7 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
 
             if (!empty($messages)) {
                 if (is_object($messages)) {
-                    $messages = get_class($messages);
+                    $messages = $messages::class;
                 } elseif (!is_scalar($messages)) {
                     $messages = var_export($messages, 1);
                 }
@@ -240,36 +242,35 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
             if ((is_string($messages) && strtoupper(substr($messages, 0, 6)) == 'ERROR:') || $this->getStatus() === Aoe_Scheduler_Model_Schedule::STATUS_ERROR) {
                 $this->setStatus(Aoe_Scheduler_Model_Schedule::STATUS_ERROR);
                 Mage::helper('aoe_scheduler')->sendErrorMail($this, $messages);
-                Mage::dispatchEvent('cron_' . $this->getJobCode() . '_after_error', array('schedule' => $this));
-                Mage::dispatchEvent('cron_after_error', array('schedule' => $this));
+                Mage::dispatchEvent('cron_' . $this->getJobCode() . '_after_error', ['schedule' => $this]);
+                Mage::dispatchEvent('cron_after_error', ['schedule' => $this]);
             } elseif ((is_string($messages) && strtoupper(substr($messages, 0, 7)) == 'NOTHING') || $this->getStatus() === Aoe_Scheduler_Model_Schedule::STATUS_DIDNTDOANYTHING) {
                 $this->setStatus(Aoe_Scheduler_Model_Schedule::STATUS_DIDNTDOANYTHING);
-                Mage::dispatchEvent('cron_' . $this->getJobCode() . '_after_nothing', array('schedule' => $this));
-                Mage::dispatchEvent('cron_after_nothing', array('schedule' => $this));
+                Mage::dispatchEvent('cron_' . $this->getJobCode() . '_after_nothing', ['schedule' => $this]);
+                Mage::dispatchEvent('cron_after_nothing', ['schedule' => $this]);
             } elseif ((is_string($messages) && strtoupper(substr($messages, 0, 6)) == 'REPEAT') || $this->getStatus() === Aoe_Scheduler_Model_Schedule::STATUS_REPEAT) {
                 $this->setStatus(Aoe_Scheduler_Model_Schedule::STATUS_REPEAT);
-                Mage::dispatchEvent('cron_' . $this->getJobCode() . '_after_repeat', array('schedule' => $this));
-                Mage::dispatchEvent('cron_after_repeat', array('schedule' => $this));
+                Mage::dispatchEvent('cron_' . $this->getJobCode() . '_after_repeat', ['schedule' => $this]);
+                Mage::dispatchEvent('cron_after_repeat', ['schedule' => $this]);
             } else {
                 $this->setStatus(Aoe_Scheduler_Model_Schedule::STATUS_SUCCESS);
-                Mage::dispatchEvent('cron_' . $this->getJobCode() . '_after_success', array('schedule' => $this));
-                Mage::dispatchEvent('cron_after_success', array('schedule' => $this));
+                Mage::dispatchEvent('cron_' . $this->getJobCode() . '_after_success', ['schedule' => $this]);
+                Mage::dispatchEvent('cron_after_success', ['schedule' => $this]);
 
                 $this->scheduleOnSuccessDependencies();
             }
-
         } catch (Exception $e) {
             $this->setStatus(Aoe_Scheduler_Model_Schedule::STATUS_ERROR);
             $this->addMessages(PHP_EOL . '---EXCEPTION---' . PHP_EOL . $e->__toString());
-            Mage::dispatchEvent('cron_' . $this->getJobCode() . '_exception', array('schedule' => $this, 'exception' => $e));
-            Mage::dispatchEvent('cron_exception', array('schedule' => $this, 'exception' => $e));
+            Mage::dispatchEvent('cron_' . $this->getJobCode() . '_exception', ['schedule' => $this, 'exception' => $e]);
+            Mage::dispatchEvent('cron_exception', ['schedule' => $this, 'exception' => $e]);
             Mage::helper('aoe_scheduler')->sendErrorMail($this, $e->__toString());
         }
 
         $this->setFinishedAt(date(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT));
-        $this->setMemoryUsage(memory_get_peak_usage(true) / pow(1024, 2));  // convert bytes to megabytes
-        Mage::dispatchEvent('cron_' . $this->getJobCode() . '_after', array('schedule' => $this));
-        Mage::dispatchEvent('cron_after', array('schedule' => $this));
+        $this->setMemoryUsage(memory_get_peak_usage(true) / 1024 ** 2);  // convert bytes to megabytes
+        Mage::dispatchEvent('cron_' . $this->getJobCode() . '_after', ['schedule' => $this]);
+        Mage::dispatchEvent('cron_after', ['schedule' => $this]);
 
         $this->save();
         Mage::unregister('currently_running_schedule');
@@ -280,7 +281,7 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
     protected function scheduleOnSuccessDependencies()
     {
         $onSuccess = $this->getJob()->getOnSuccess();
-        foreach(Mage::helper('aoe_scheduler')->trimExplode(',', $onSuccess, true) as $jobCode) {
+        foreach (Mage::helper('aoe_scheduler')->trimExplode(',', $onSuccess, true) as $jobCode) {
             $schedule = Mage::getModel('cron/schedule')
                 ->setJobCode($jobCode)
                 ->setScheduledReason(Aoe_Scheduler_Model_Schedule::REASON_DEPENDENCY_SUCCESS)
@@ -304,8 +305,8 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
     /**
      * Schedule this task to be executed as soon as possible
      *
-     * @deprecated use Aoe_Scheduler_Model_Schedule::schedule() instead
      * @return Aoe_Scheduler_Model_Schedule
+     * @deprecated use Aoe_Scheduler_Model_Schedule::schedule() instead
      */
     public function scheduleNow()
     {
@@ -316,14 +317,12 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
     /**
      * Schedule this task to be executed at a given time
      *
-     * @param int $time
+     * @param  int                          $time
      * @return Aoe_Scheduler_Model_Schedule
      */
     public function schedule($time = null)
     {
-        if (is_null($time)) {
-            $time = time();
-        }
+        $time ??= time();
         $this->setStatus(Aoe_Scheduler_Model_Schedule::STATUS_PENDING)
             ->setCreatedAt(date(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT))
             ->setScheduledAt(date('Y-m-d H:i:00', $time))
@@ -372,14 +371,14 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
         $duration = false;
         if ($this->getExecutedAt() && ($this->getExecutedAt() != '0000-00-00 00:00:00')) {
             if ($this->getFinishedAt() && ($this->getFinishedAt() != '0000-00-00 00:00:00')) {
-                $time = strtotime((string)$this->getFinishedAt());
+                $time = strtotime((string) $this->getFinishedAt());
             } elseif ($this->getStatus() == Aoe_Scheduler_Model_Schedule::STATUS_RUNNING) {
                 $time = time();
             } else {
                 // Mage::throwException('No finish time found, but the job is not running');
                 return false;
             }
-            $duration = $time - strtotime((string)$this->getExecutedAt());
+            $duration = $time - strtotime((string) $this->getExecutedAt());
         }
         return $duration;
     }
@@ -391,12 +390,12 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
      * false -> dead
      * null -> we don't know because the task is running on a different server
      *
-     * @return bool|null
+     * @return null|bool
      */
     public function isAlive()
     {
         if ($this->getStatus() == Aoe_Scheduler_Model_Schedule::STATUS_RUNNING) {
-            if (time() - strtotime((string)$this->getLastSeen()) < 2 * 60) { // TODO: make this configurable
+            if (time() - strtotime((string) $this->getLastSeen()) < 2 * 60) { // TODO: make this configurable
                 return true;
             } elseif ($this->getHost() == gethostname()) {
                 if ($this->checkPid()) {
@@ -419,7 +418,7 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
     /**
      * Mark task as disappeared
      *
-     * @param string $message
+     * @param  string $message
      * @return void
      */
     public function markAsDisappeared($message = null)
@@ -442,27 +441,25 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
      */
     public function checkPid()
     {
-        $pid = intval($this->getPid());
+        $pid = (int) ($this->getPid());
         return $pid && file_exists('/proc/' . $pid);
     }
 
     /**
      * Request kill
      *
-     * @param int $time
-     * @param string $message
+     * @param  int    $time
+     * @param  string $message
      * @return $this
      */
     public function requestKill($time = null, $message = null)
     {
-        if (is_null($time)) {
-            $time = time();
-        }
+        $time ??= time();
         if (!is_null($message)) {
             $this->addMessages($message);
         }
         $this->setKillRequest(date(Varien_Db_Adapter_Pdo_Mysql::TIMESTAMP_FORMAT, $time))
-           ->save();
+            ->save();
         return $this;
     }
 
@@ -483,7 +480,7 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
         if (posix_kill($this->getPid(), SIGINT)) {
             $this->log(sprintf('Sending SIGINT to job "%s" (id: %s)', $this->getJobCode(), $this->getId()));
         } else {
-            $this->log(sprintf('Error while sending SIGINT to job "%s" (id: %s)', $this->getJobCode(), $this->getId()), Zend_Log::ERR);
+            $this->log(sprintf('Error while sending SIGINT to job "%s" (id: %s)', $this->getJobCode(), $this->getId()), \Monolog\Level::Error);
         }
 
         // check if process terminates within 30 seconds
@@ -497,7 +494,7 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
             if (posix_kill($this->getPid(), SIGKILL)) {
                 $this->log(sprintf('Sending SIGKILL to job "%s" (id: %s)', $this->getJobCode(), $this->getId()));
             } else {
-                $this->log(sprintf('Error while sending SIGKILL to job "%s" (id: %s)', $this->getJobCode(), $this->getId()), Zend_Log::ERR);
+                $this->log(sprintf('Error while sending SIGKILL to job "%s" (id: %s)', $this->getJobCode(), $this->getId()), \Monolog\Level::Error);
             }
         } else {
             $this->log(sprintf('Killed job "%s" (id: %s) with SIGINT. Job terminated after %s second(s)', $this->getJobCode(), $this->getId(), $waitTime));
@@ -506,7 +503,7 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
         if ($this->checkPid()) {
             sleep(5);
             if ($this->checkPid()) {
-                $this->log(sprintf('Killed job "%s" (id: %s) is still alive!', $this->getJobCode(), $this->getId()), Zend_Log::ERR);
+                $this->log(sprintf('Killed job "%s" (id: %s) is still alive!', $this->getJobCode(), $this->getId()), \Monolog\Level::Error);
                 return; // without setting the status to "killed"
             }
         }
@@ -520,7 +517,7 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
     /**
      * Log message to configured log file (or skip)
      *
-     * @param $message
+     * @param      $message
      * @param null $level
      */
     protected function log($message, $level = null)
@@ -569,7 +566,7 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
             $collection->addFieldToFilter('scheduled_at', $this->getScheduledAt());
         }
         if ($this->getId() !== null) {
-            $collection->addFieldToFilter('schedule_id', array('neq' => $this->getId()));
+            $collection->addFieldToFilter('schedule_id', ['neq' => $this->getId()]);
         }
         $count = $collection->count();
         if ($count > 0) {
@@ -584,7 +581,7 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
     /**
      * Check if this schedule can be run
      *
-     * @param bool $throwException
+     * @param  bool                $throwException
      * @return bool
      * @throws Exception
      * @throws Mage_Core_Exception
@@ -595,7 +592,7 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
             return true;
         }
         $now = time();
-        $time = strtotime((string)$this->getScheduledAt());
+        $time = strtotime((string) $this->getScheduledAt());
         if ($time > $now) {
             // not scheduled yet
             return false;
@@ -654,12 +651,12 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
             return;
         }
 
-        $settings = array(
-            'error_reporting' => intval(Mage::getStoreConfig('system/cron/errorLevel')),
+        $settings = [
+            'error_reporting' => (int) (Mage::getStoreConfig('system/cron/errorLevel')),
             'log_errors' => true,
             'display_errors' => true,
-            'error_log' => $this->getErrorLogFile()
-        );
+            'error_log' => $this->getErrorLogFile(),
+        ];
 
         restore_error_handler();
         // (doesn't work for PHP 5.3) set_error_handler(null); // switch to PHP default error handling
@@ -698,11 +695,11 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
      */
     public function getErrorLogFile()
     {
-        $replace = array(
+        $replace = [
             '###PID###' => $this->getPid(),
             '###ID###' => $this->getId(),
-            '###JOBCODE###' => $this->getJobCode()
-        );
+            '###JOBCODE###' => $this->getJobCode(),
+        ];
         $basedir = Mage::getBaseDir('log') . DS . 'cron' . DS;
         return $basedir . str_replace(array_keys($replace), array_values($replace), Mage::getStoreConfig('system/cron/errorLogFilename'));
     }
@@ -726,8 +723,8 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
         $this->addMessages('---START---' . PHP_EOL);
 
         ob_start(
-            array($this, '_addBufferToMessages'),
-            $this->_redirectOutputHandlerChunkSize
+            $this->_addBufferToMessages(...),
+            $this->_redirectOutputHandlerChunkSize,
         );
 
         $this->_redirect = true;
@@ -809,8 +806,8 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
         $count = $connection
             ->update(
                 $this->getResource()->getMainTable(),
-                array('messages' => $this->getMessages()),
-                array('schedule_id = ?' => $this->getId())
+                ['messages' => $this->getMessages()],
+                ['schedule_id = ?' => $this->getId()],
             );
 
         if (!$count) {
@@ -820,9 +817,9 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
             $warning = $this->_getPdoWarning($connection->getConnection());
             if ($warning && $warning->Code = 1265) {
                 $maxLength = strlen($this->getMessages()) - 5000;
-                $this->setMessages($warning->Level . ': ' .
-                    str_replace(' at row 1', '.', $warning->Message) . PHP_EOL . PHP_EOL .
-                    '...' . substr($this->getMessages(), -$maxLength));
+                $this->setMessages($warning->Level . ': '
+                    . str_replace(' at row 1', '.', $warning->Message) . PHP_EOL . PHP_EOL
+                    . '...' . substr($this->getMessages(), -$maxLength));
             }
         }
 
@@ -832,7 +829,7 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
     /**
      * Retrieve the last PDO warning.
      *
-     * @param PDO $pdo
+     * @param  PDO   $pdo
      * @return mixed
      */
     protected function _getPdoWarning(PDO $pdo)
@@ -848,7 +845,7 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
      * Bypass parent's setCronExpr is the expression is "always"
      * This will break trySchedule, but always tasks will never be tried to scheduled anyway
      *
-     * @param $expr
+     * @param                      $expr
      * @return $this
      * @throws Mage_Core_Exception
      */
@@ -877,7 +874,7 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
             ->columns('status');
         $statuses = $schedules->getConnection()
             ->fetchCol($schedules->getSelect());
-        $statusArray = array();
+        $statusArray = [];
         foreach ($statuses as $status) {
             $statusArray[$status] = $status;
         }
@@ -896,9 +893,9 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
 
     public function getAllStatuses()
     {
-        $reflect = new ReflectionClass(get_class($this));
+        $reflect = new ReflectionClass(static::class);
         $constants = $reflect->getConstants();
-        $statuses = array();
+        $statuses = [];
         foreach ($constants as $key => $value) {
             if (str_starts_with($key, 'STATUS_')) {
                 $statuses[$value] = $value;
@@ -929,8 +926,8 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
                 . ' message by setting the default user in configuration.' . $optionalKillMessage,
                 $this->getJobCode(),
                 $this->getId(),
-                Mage::helper('aoe_scheduler')->getRunningUser()
-            )
+                Mage::helper('aoe_scheduler')->getRunningUser(),
+            ),
         );
 
         if ($kill) {
@@ -943,14 +940,12 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
 
     /**
      * Set the user who ran the last successfully started schedule into a core variable
-     * @param  string|null $user Optional: if specified, overrides the default
+     * @param  null|string $user Optional: if specified, overrides the default
      * @return self
      */
     public function setLastRunUser($user = null)
     {
-        if (is_null($user)) {
-            $user = Mage::helper('aoe_scheduler')->getRunningUser();
-        }
+        $user ??= Mage::helper('aoe_scheduler')->getRunningUser();
 
         // Log the current user running the schedule if it's executed
         Mage::getModel('core/variable')
@@ -962,5 +957,4 @@ class Aoe_Scheduler_Model_Schedule extends Mage_Cron_Model_Schedule
 
         return $this;
     }
-
 }

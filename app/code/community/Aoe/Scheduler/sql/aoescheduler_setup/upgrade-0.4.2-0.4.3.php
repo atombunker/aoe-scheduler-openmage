@@ -9,7 +9,7 @@ $tableName = $installer->getTable('cron_schedule');
 $installer->getConnection()->addColumn(
     $tableName,
     'kill_request',
-    "timestamp NULL DEFAULT NULL COMMENT 'Kill Request'"
+    "timestamp NULL DEFAULT NULL COMMENT 'Kill Request'",
 );
 
 $installer->endSetup();

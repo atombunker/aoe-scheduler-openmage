@@ -7,10 +7,10 @@
  */
 class Aoe_Scheduler_Block_Adminhtml_TimelineDetail extends Mage_Adminhtml_Block_Template
 {
-
     /**
      * @var string path to default template
      */
+    #[\Override]
     protected $_template = 'aoe_scheduler/timeline_detail.phtml';
 
     /**
@@ -22,7 +22,7 @@ class Aoe_Scheduler_Block_Adminhtml_TimelineDetail extends Mage_Adminhtml_Block_
     /**
      * Set schedule
      *
-     * @param Aoe_Scheduler_Model_Schedule $schedule
+     * @param  Aoe_Scheduler_Model_Schedule                 $schedule
      * @return Aoe_Scheduler_Block_Adminhtml_TimelineDetail
      */
     public function setSchedule(Aoe_Scheduler_Model_Schedule $schedule)

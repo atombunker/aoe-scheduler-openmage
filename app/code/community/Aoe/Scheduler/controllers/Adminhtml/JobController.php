@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Cron controller
  *
@@ -109,8 +110,8 @@ class Aoe_Scheduler_Adminhtml_JobController extends Aoe_Scheduler_Controller_Abs
 
             $messages = $schedule->getMessages();
 
-            if (in_array($schedule->getStatus(), array(Aoe_Scheduler_Model_Schedule::STATUS_SUCCESS, Aoe_Scheduler_Model_Schedule::STATUS_DIDNTDOANYTHING))) {
-                $this->_getSession()->addSuccess($this->__('Ran "%s" (Duration: %s sec)', $key, intval($schedule->getDuration())));
+            if (in_array($schedule->getStatus(), [Aoe_Scheduler_Model_Schedule::STATUS_SUCCESS, Aoe_Scheduler_Model_Schedule::STATUS_DIDNTDOANYTHING])) {
+                $this->_getSession()->addSuccess($this->__('Ran "%s" (Duration: %s sec)', $key, (int) ($schedule->getDuration())));
                 if ($messages) {
                     $this->_getSession()->addSuccess($this->__('"%s" messages:<pre>%s</pre>', $key, $messages));
                 }
@@ -141,10 +142,10 @@ class Aoe_Scheduler_Adminhtml_JobController extends Aoe_Scheduler_Controller_Abs
     {
         $codes = $this->getRequest()->getParam($key);
         if (!is_array($codes)) {
-            return array();
+            return [];
         }
         $allowedCodes = Mage::getSingleton('aoe_scheduler/job')->getResource()->getJobCodes();
-        $codes = array_intersect(array_unique(array_filter(array_map('trim', $codes))), $allowedCodes);
+        $codes = array_intersect(array_unique(array_filter(array_map(trim(...), $codes))), $allowedCodes);
         return $codes;
     }
 
@@ -181,7 +182,7 @@ class Aoe_Scheduler_Adminhtml_JobController extends Aoe_Scheduler_Controller_Abs
             $helper->getCallBack($data['run_model']);
             if (!empty($data['schedule_cron_expr'])) {
                 if (!$helper->validateCronExpression($data['schedule_cron_expr'])) {
-                    Mage::throwException("Invalid cron expression");
+                    Mage::throwException('Invalid cron expression');
                 }
             }
         } catch (Exception $e) {
@@ -194,7 +195,6 @@ class Aoe_Scheduler_Adminhtml_JobController extends Aoe_Scheduler_Controller_Abs
 
     /**
      * Save action
-     *
      */
     public function saveAction()
     {
@@ -204,7 +204,7 @@ class Aoe_Scheduler_Adminhtml_JobController extends Aoe_Scheduler_Controller_Abs
             $job->addData($data);
             //validating
             if (!$this->_validatePostData($data)) {
-                $this->_redirect('*/*/edit', array('job_code' => $job->getJobCode(), '_current' => true));
+                $this->_redirect('*/*/edit', ['job_code' => $job->getJobCode(), '_current' => true]);
                 return;
             }
 
@@ -214,13 +214,13 @@ class Aoe_Scheduler_Adminhtml_JobController extends Aoe_Scheduler_Controller_Abs
 
                 // display success message
                 $this->_getSession()->addSuccess(
-                    Mage::helper('aoe_scheduler')->__('The job has been saved.')
+                    Mage::helper('aoe_scheduler')->__('The job has been saved.'),
                 );
                 // clear previously saved data from session
                 $this->_getSession()->setFormData(false);
                 // check if 'Save and Continue'
                 if ($this->getRequest()->getParam('back', false)) {
-                    $this->_redirect('*/*/edit', array('job_code' => $job->getJobCode(), '_current' => true));
+                    $this->_redirect('*/*/edit', ['job_code' => $job->getJobCode(), '_current' => true]);
                     return;
                 }
 
@@ -243,16 +243,15 @@ class Aoe_Scheduler_Adminhtml_JobController extends Aoe_Scheduler_Controller_Abs
             }
 
             $this->_getSession()->setFormData($data);
-            $this->_redirect('*/*/edit', array('job_code' => $this->getRequest()->getParam('job_code')));
+            $this->_redirect('*/*/edit', ['job_code' => $this->getRequest()->getParam('job_code')]);
             return;
         }
 
-        $this->_redirect('*/*/', array('_current' => true));
+        $this->_redirect('*/*/', ['_current' => true]);
     }
 
     /**
      * Delete Action
-     *
      */
     public function deleteAction()
     {
